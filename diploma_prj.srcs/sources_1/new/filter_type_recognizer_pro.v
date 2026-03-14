@@ -49,7 +49,7 @@ localparam  WAIT_MULT    	= 	3'd2			; // 等待乘法器算出 70% 阈值
 localparam  FIND_CROSS   	= 	3'd3			; // 第二遍：防抖判断穿越阈值的次数
 localparam  ANALYZE      	= 	3'd4			; // 根据形态特征输出结果
 
-localparam  DEBOUNCE_MAX    = 	5'd10			;    // 防抖宽度
+localparam  DEBOUNCE_MAX    = 	5'd3			;    // 防抖宽度
 
 // RAM 参数定义
 localparam  ADDR_MAX        = 	12'd2501		;
@@ -136,6 +136,7 @@ always @(*) begin
 end
 
 
+
 always @(posedge sys_clk) begin
 	if(!rst_n) begin
         filter_type     <=	TYPE_UNKNOWN	;
@@ -201,7 +202,7 @@ always @(posedge sys_clk) begin
                 end 
 				else begin
                     // ---- 核心抗噪防抖判定逻辑 ----
-                    if (is_first_point) begin
+                    if (is_first_point && addrb_amp == 12'd3) begin
                         // 锁定初始状态 (第0个点的状态)
                         start_is_high   <= current_point_above;
                         current_is_high <= current_point_above;
