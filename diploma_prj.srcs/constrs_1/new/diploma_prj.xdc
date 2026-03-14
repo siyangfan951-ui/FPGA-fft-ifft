@@ -56,8 +56,6 @@ set_property PACKAGE_PIN T17 [get_ports {dac_data[1]}]
 set_property PACKAGE_PIN R18 [get_ports {dac_data[0]}]
 
 
-
-
 create_clock -period 20.000 -name sys_clk -waveform {0.000 10.000} [get_ports sys_clk]
 set_clock_groups -asynchronous -group [get_clocks [list sys_clk [get_clocks -of_objects [get_pins u_clock_ctrl/u_clk_adc/inst/mmcm_adv_inst/CLKOUT0]]]]
 set_input_delay 1.000 [get_ports {{adc_data[0]} {adc_data[1]} {adc_data[2]} {adc_data[3]} {adc_data[4]} {adc_data[5]} {adc_data[6]} {adc_data[7]} {adc_data[8]} {adc_data[9]} {adc_data[10]} {adc_data[11]}}]
@@ -69,7 +67,17 @@ set_clock_groups -asynchronous -group [get_clocks [list sys_clk [get_clocks -of_
 set_false_path -from [get_clocks [get_clocks -of_objects [get_pins u_clock_ctrl/u_clk_adc/inst/mmcm_adv_inst/CLKOUT0]]] -to [get_clocks sys_clk]
 set_false_path -from [get_clocks [get_clocks -of_objects [get_pins u_clock_ctrl/u_clk_dac/inst/mmcm_adv_inst/CLKOUT0]]] -to [get_clocks sys_clk]
 
-set_property C_CLK_INPUT_FREQ_HZ 300000000 [get_debug_cores dbg_hub]
-set_property C_ENABLE_CLK_DIVIDER false [get_debug_cores dbg_hub]
-set_property C_USER_SCAN_CHAIN 1 [get_debug_cores dbg_hub]
-connect_debug_port dbg_hub/clk [get_nets sys_clk_IBUF]
+
+set_property CLOCK_DEDICATED_ROUTE ANY_CMT_COLUMN [get_nets u_clock_ctrl/bufg_dac_clk_div]
+set_property CLOCK_DEDICATED_ROUTE ANY_CMT_COLUMN [get_nets u_clock_ctrl/bufg_adc_clk_div]
+
+set_property IOSTANDARD LVCMOS33 [get_ports uart_rxd]
+set_property PACKAGE_PIN W14 [get_ports uart_txd]
+set_property PACKAGE_PIN V15 [get_ports uart_rxd]
+set_property IOSTANDARD LVCMOS33 [get_ports uart_txd]
+
+set_input_delay 0.000 [get_ports uart_rxd]
+set_output_delay 0.000 [get_ports uart_txd]
+
+
+
