@@ -37,7 +37,7 @@ module test_freq_sweep(
    
 //parameter define
 parameter		STEP_100HZ 		=	32'd8590		;//100hz
-parameter		FWORD_1MHZ 		=	32'd21474836	;//250kHZ
+parameter		FWORD_1MHZ 		=	32'd21474836 + 32'd858993	;//250kHZ
 parameter		TIME_30MS 		=	32'd15000		;//扫频30ms 
     
 //reg define

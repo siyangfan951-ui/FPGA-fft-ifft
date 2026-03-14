@@ -312,7 +312,20 @@ ram_amp u_ram_amp (
 );
 
 //滤波器识别模块
-filter_type_recognizer u_filter_type_recognizer(
+// filter_type_recognizer u_filter_type_recognizer(
+	// .sys_clk			(sys_clk			),
+	// .rst_n				(rst_n				),
+	// .flag_stop			(flag_stop			),//扫频结束信号
+	// .wea_amp			(wea				),
+	// .addra_amp			(addra				),
+	// .amp_data			(u_max_min_data		),
+	// .filter_type    	(filter_type    	) // 000:未知,001:低通,010:高通,011:带通,100:带阻					
+    // );
+	
+	
+	
+//滤波器识别 pro
+filter_type_recognizer_pro u_filter_type_recognizer_pro(
 	.sys_clk			(sys_clk			),
 	.rst_n				(rst_n				),
 	.flag_stop			(flag_stop			),//扫频结束信号
@@ -321,7 +334,8 @@ filter_type_recognizer u_filter_type_recognizer(
 	.amp_data			(u_max_min_data		),
 	.filter_type    	(filter_type    	) // 000:未知,001:低通,010:高通,011:带通,100:带阻					
     );
-
+	
+	
 ////////////////////test data////////////////////////////
 // wire[11	:0]			test_data1;
 // wire[11	:0]			test_data2;

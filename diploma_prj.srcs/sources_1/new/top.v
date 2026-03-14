@@ -31,14 +31,17 @@ module top(
 	//led signal define
 	output				led_study	,//学习是否完成信号 完成学习亮灯
 	
+	//uart signal define
+	input				uart_rxd	,//串口输入信号
+	output				uart_txd	,//串口输出信号
+	
 	//adc signal define
 	input		[11:0]	adc_data	,//adc采集的十二位数据 无符号
 	output				adc_clk		,//adc采集时钟
 	
 	//dac signal define	
 	output		[9:0]	dac_data	,//dac输出的十位数据 无符号
-	output				dac_clk		//dac输出的时钟
-	
+	output				dac_clk		 //dac输出的时钟
     );
 	
 	
@@ -145,6 +148,24 @@ dac_data_out u_dac_data_out_module(
 	
 	.u_dac_data_out		(dac_data			)
     );
+	
+//串口通信 控制串口屏
+top_uart_send u_top_uart_send(
+    .clk             	(sys_clk           	),
+    .rst_n           	(sys_rst_n         	),
+    
+    // 输入的滤波器的类型// 000:未知,001:低通,010:高通,011:带通,100:带阻    
+    .filter_type     	(filter_type     	),
+    
+    // 扫频结束信号 判断什么时候输出滤波器的类型
+    .flag_stop       	(flag_stop			),
+    
+    // uart端口
+    .uart_rxd        	(uart_rxd        	),//串口接受数据
+    .uart_txd        	(uart_txd        	) //串口发送数据
+    );
+	
+	
 	
 	
 ////////////////////////////////ILA抓取信号////////////////////////////////////////

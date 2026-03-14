@@ -51,9 +51,9 @@ module ifft_module(
 	input		[11	:0]	phase_fiv				,
 	
 	//归一化后的幅度值
-	input		[11	:0]	amp_max					,
-	input		[11	:0]	amp_sec					,
-	input		[11	:0]	amp_thr					,
+	input		[11	:0]	amp_max					,//因为我现在修改了我输出信号的幅度值为5v
+	input		[11	:0]	amp_sec					,//所以最大为2048不是4095了在开始乘的时候
+	input		[11	:0]	amp_thr					,//先进行限幅 再输出结果
 	input		[11	:0]	amp_fou					,
 	input		[11	:0]	amp_fiv					,
 	
@@ -167,6 +167,20 @@ wire signed [23	:0]		s_dec_poly_fou	;
 wire signed [24	:0]		s_sum_poly_fiv	;//相加符号位可能会溢出
 wire signed [23	:0]		s_dec_poly_fiv	;	
 
+//最大为2048后的归一化的幅度值
+wire[11:0] 			final_amp_max		;
+wire[11:0] 			final_amp_sec		;
+wire[11:0] 			final_amp_thr		;
+wire[11:0] 			final_amp_fou		;
+wire[11:0] 			final_amp_fiv		;
+
+
+//进行限幅操作
+assign	final_amp_max = (amp_max > 12'd2047) ? 12'd4095 : (amp_max << 1);
+assign	final_amp_sec = (amp_sec > 12'd2047) ? 12'd4095 : (amp_sec << 1);
+assign	final_amp_thr = (amp_thr > 12'd2047) ? 12'd4095 : (amp_thr << 1);
+assign	final_amp_fou = (amp_fou > 12'd2047) ? 12'd4095 : (amp_fou << 1);
+assign	final_amp_fiv = (amp_fiv > 12'd2047) ? 12'd4095 : (amp_fiv << 1);
 
 
 
@@ -355,35 +369,35 @@ end
 mult_sig_x_unsig u_re_amp_max(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_max[11:0]	),// input wire [11 : 0] A
-  .B					(amp_max				),// input wire [11 : 0] B
+  .B					(final_amp_max				),// input wire [11 : 0] B
   .P					(re_amp_max				) // output wire [23 : 0] P
 );
 
 mult_sig_x_unsig u_re_amp_sec(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_sec[11:0]	),// input wire [11 : 0] A
-  .B					(amp_sec				),// input wire [11 : 0] B
+  .B					(final_amp_sec				),// input wire [11 : 0] B
   .P					(re_amp_sec				) // output wire [23 : 0] P
 );
 
 mult_sig_x_unsig u_re_amp_thr(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_thr[11:0]	),// input wire [11 : 0] A
-  .B					(amp_thr				),// input wire [11 : 0] B
+  .B					(final_amp_thr				),// input wire [11 : 0] B
   .P					(re_amp_thr				) // output wire [23 : 0] P
 );
 
 mult_sig_x_unsig u_re_amp_fou(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_fou[11:0]	),// input wire [11 : 0] A
-  .B					(amp_fou				),// input wire [11 : 0] B
+  .B					(final_amp_fou				),// input wire [11 : 0] B
   .P					(re_amp_fou				) // output wire [23 : 0] P
 );
 
 mult_sig_x_unsig u_re_amp_fiv(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_fiv[11:0]	),// input wire [11 : 0] A
-  .B					(amp_fiv				),// input wire [11 : 0] B
+  .B					(final_amp_fiv				),// input wire [11 : 0] B
   .P					(re_amp_fiv				) // output wire [23 : 0] P
 );
 
@@ -391,35 +405,35 @@ mult_sig_x_unsig u_re_amp_fiv(
 mult_sig_x_unsig u_im_amp_max(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_max[23:12]	),// input wire [11 : 0] A
-  .B					(amp_max				),// input wire [11 : 0] B
+  .B					(final_amp_max				),// input wire [11 : 0] B
   .P					(im_amp_max				) // output wire [23 : 0] P
 );
 
 mult_sig_x_unsig u_im_amp_sec(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_sec[23:12]	),// input wire [11 : 0] A
-  .B					(amp_sec				),// input wire [11 : 0] B
+  .B					(final_amp_sec				),// input wire [11 : 0] B
   .P					(im_amp_sec				) // output wire [23 : 0] P
 );
 
 mult_sig_x_unsig u_im_amp_thr(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_thr[23:12]	),// input wire [11 : 0] A
-  .B					(amp_thr				),// input wire [11 : 0] B
+  .B					(final_amp_thr				),// input wire [11 : 0] B
   .P					(im_amp_thr				) // output wire [23 : 0] P
 );
 
 mult_sig_x_unsig u_im_amp_fou(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_fou[23:12]	),// input wire [11 : 0] A
-  .B					(amp_fou				),// input wire [11 : 0] B
+  .B					(final_amp_fou				),// input wire [11 : 0] B
   .P					(im_amp_fou				) // output wire [23 : 0] P
 );
 
 mult_sig_x_unsig u_im_amp_fiv(
   .CLK					(sys_clk				),// input wire CLK
   .A					(peak_im_re_fiv[23:12]	),// input wire [11 : 0] A
-  .B					(amp_fiv				),// input wire [11 : 0] B
+  .B					(final_amp_fiv				),// input wire [11 : 0] B
   .P					(im_amp_fiv				) // output wire [23 : 0] P
 );
 

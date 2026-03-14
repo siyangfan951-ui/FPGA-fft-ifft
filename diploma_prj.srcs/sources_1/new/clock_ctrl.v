@@ -44,6 +44,10 @@ wire		r_adc_clk		;//寄存当前的adc信号
 wire		r_dac_clk_div	;//除以10倍 频率为1.6384Mhz
 wire		r_adc_clk_div	;//除以10倍 频率为1.6384Mhz
 
+wire		bufg_dac_clk_div;//bufg全局时钟
+wire		bufg_adc_clk_div;//bufg全局时钟
+
+
 wire		clk_out_50m		;
 wire		clk_out_100m	;
 
@@ -150,13 +154,23 @@ assign adc_clk = adc_clk_inst	;
 wire	dac_clk_inst	;
 wire	adc_clk_inst	;
 
+   BUFG BUFG_inst_dac (
+      .O(bufg_dac_clk_div), // 1-bit output: Clock output
+      .I(r_dac_clk_div)  // 1-bit input: Clock input
+   );
+   
+   BUFG BUFG_inst_adc (
+      .O(bufg_adc_clk_div), // 1-bit output: Clock output
+      .I(r_adc_clk_div)  // 1-bit input: Clock input
+   );
+
    BUFGMUX #(
       .CLK_SEL_TYPE("SYNC")  // ASYNC, SYNC
    )
    BUFGMUX_inst_dac (
       .O(dac_clk_inst),   // 1-bit output: Clock output
       .I0(clk_out_100m), // 1-bit input: Clock input (S=0)
-      .I1(r_dac_clk_div), // 1-bit input: Clock input (S=1)
+      .I1(bufg_dac_clk_div), // 1-bit input: Clock input (S=1)
       .S(clk_choose)    // 1-bit input: Clock select
    );
    
@@ -166,7 +180,7 @@ wire	adc_clk_inst	;
    BUFGMUX_inst_adc (
       .O(adc_clk_inst),   // 1-bit output: Clock output
       .I0(clk_out_50m), // 1-bit input: Clock input (S=0)
-      .I1(r_adc_clk_div), // 1-bit input: Clock input (S=1)
+      .I1(bufg_adc_clk_div), // 1-bit input: Clock input (S=1)
       .S(clk_choose)    // 1-bit input: Clock select
    );
 
